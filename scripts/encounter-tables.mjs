@@ -1,4 +1,4 @@
-﻿/** Curated RC encounter tables for standalone module use. */
+/** Curated RC encounter tables for standalone module use. */
 let counter = 0;
 const nextId = () => `enc${String(++counter).padStart(13, "0")}`;
 function table(name, category, formula, rows) {

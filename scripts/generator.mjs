@@ -1,4 +1,4 @@
-﻿import { ENCOUNTER_TABLES } from "./encounter-tables.mjs";
+import { ENCOUNTER_TABLES } from "./encounter-tables.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 function esc(v){ return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c])); }

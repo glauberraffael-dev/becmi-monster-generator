@@ -1,4 +1,4 @@
-﻿# becmi-monster-generator
+# becmi-monster-generator
 
 Foundry VTT module for the BECMI (Rules Cyclopedia) system.
 

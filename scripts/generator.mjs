@@ -1,4 +1,4 @@
-import { ENCOUNTER_TABLES } from "./encounter-tables.mjs";
+﻿import { ENCOUNTER_TABLES } from "./encounter-tables.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 function esc(v){ return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c])); }
@@ -32,44 +32,44 @@ class BecmiMonsterGeneratorApp extends HandlebarsApplicationMixin(ApplicationV2)
 
   constructor(options={}){
     super(options);
-    this.state = { tableIndex:0, result:null, text:"", rollTotal:null, matchedName:"" };
+    this._state = { tableIndex:0, result:null, text:"", rollTotal:null, matchedName:"" };
   }
 
   async _prepareContext(){
     return {
-      ...this.state,
-      tables: ENCOUNTER_TABLES.map((t,i)=>({index:i, name:t.name, selected:i===Number(this.state.tableIndex)}))
+      ...this._state,
+      tables: ENCOUNTER_TABLES.map((t,i)=>({index:i, name:t.name, selected:i===Number(this._state.tableIndex)}))
     };
   }
 
   _onRender(context, options){
     super._onRender(context, options);
     for (const el of this.element.querySelectorAll("[name]")) {
-      el.addEventListener("change", () => { this.state.tableIndex = Number(el.value); });
+      el.addEventListener("change", () => { this._state.tableIndex = Number(el.value); });
     }
   }
 
   static async #generate(){
-    const table = ENCOUNTER_TABLES[Number(this.state.tableIndex)] || ENCOUNTER_TABLES[0];
+    const table = ENCOUNTER_TABLES[Number(this._state.tableIndex)] || ENCOUNTER_TABLES[0];
     const total = await rollDie(table.formula);
     const result = pickResult(table, total);
-    this.state.rollTotal = total;
-    this.state.result = result;
-    this.state.matchedName = extractMonsterName(result.text);
-    this.state.text = `${table.name}\nRoll: ${total}\n${result.text}\nLikely monster: ${this.state.matchedName}`;
+    this._state.rollTotal = total;
+    this._state.result = result;
+    this._state.matchedName = extractMonsterName(result.text);
+    this._state.text = `${table.name}\nRoll: ${total}\n${result.text}\nLikely monster: ${this._state.matchedName}`;
     this.render();
   }
 
   static async #post(){
-    if (!this.state.result) await this.constructor.#generate.call(this);
-    const table = ENCOUNTER_TABLES[Number(this.state.tableIndex)] || ENCOUNTER_TABLES[0];
-    const content = `<div class="becmi-gen-card"><h3>${esc(game.i18n.localize("BECMI_MG.title"))}</h3><p><strong>${esc(table.name)}</strong></p><p>Roll: ${esc(this.state.rollTotal)}</p><p>${esc(this.state.result.text)}</p></div>`;
+    if (!this._state.result) await this.constructor.#generate.call(this);
+    const table = ENCOUNTER_TABLES[Number(this._state.tableIndex)] || ENCOUNTER_TABLES[0];
+    const content = `<div class="becmi-gen-card"><h3>${esc(game.i18n.localize("BECMI_MG.title"))}</h3><p><strong>${esc(table.name)}</strong></p><p>Roll: ${esc(this._state.rollTotal)}</p><p>${esc(this._state.result.text)}</p></div>`;
     await ChatMessage.create({content, speaker:ChatMessage.getSpeaker()});
   }
 
   static async #create(){
-    if (!this.state.result) await this.constructor.#generate.call(this);
-    const name = this.state.matchedName;
+    if (!this._state.result) await this.constructor.#generate.call(this);
+    const name = this._state.matchedName;
     const pack = game.packs?.get("becmi.monsters");
     let doc = null;
     if (pack) {
@@ -89,3 +89,4 @@ export function registerMonsterGenerator(){
   game.becmiGenerators ??= {};
   game.becmiGenerators.monster = { open: () => new BecmiMonsterGeneratorApp().render(true), tables: ENCOUNTER_TABLES };
 }
+

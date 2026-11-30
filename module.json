@@ -1,5 +1,5 @@
 {
-    "download":  "https://github.com/glauberraffael-dev/becmi-monster-generator/releases/download/v0.1.1/becmi-monster-generator.zip",
+    "download":  "https://github.com/glauberraffael-dev/becmi-monster-generator/releases/download/v0.1.2/becmi-monster-generator.zip",
     "id":  "becmi-monster-generator",
     "manifest":  "https://raw.githubusercontent.com/glauberraffael-dev/becmi-monster-generator/main/module.json",
     "license":  "MIT",
@@ -9,7 +9,7 @@
     "title":  "BECMI Monster Generator",
     "url":  "https://github.com/glauberraffael-dev/becmi-monster-generator",
     "description":  "Random monster and encounter generator for the BECMI Rules Cyclopedia. Rolls dungeon/wilderness encounter tables and can create monster actors from the BECMI compendium.",
-    "version":  "0.1.1",
+    "version":  "0.1.2",
     "authors":  [
                     {
                         "name":  "Local conversion"

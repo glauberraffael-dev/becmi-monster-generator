@@ -1,0 +1,11 @@
+﻿{
+  "BECMI_MG.title": "BECMI Monster Generator",
+  "BECMI_MG.generate": "Generate Encounter",
+  "BECMI_MG.toChat": "Post to Chat",
+  "BECMI_MG.createActor": "Create Actor from Compendium",
+  "BECMI_MG.table": "Encounter Table",
+  "BECMI_MG.count": "Number Appearing roll",
+  "BECMI_MG.result": "Result",
+  "BECMI_MG.noMatch": "No matching monster found in BECMI compendium.",
+  "BECMI_MG.created": "Created actor: {name}."
+}

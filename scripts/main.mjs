@@ -1,4 +1,7 @@
-import { registerMonsterGenerator } from "./generator.mjs";
+import { registerMonsterGenerator, registerMonsterSettings, handleMonsterChatAction } from "./generator.mjs";
+
+const MODULE_ID = "becmi-monster-generator";
+const MINIMUM_SYSTEM = "0.1.54";
 
 function addGeneratorControl(name, title, icon, open) {
   Hooks.on("getSceneControlButtons", (controls) => {
@@ -17,8 +20,51 @@ function addGeneratorControl(name, title, icon, open) {
   });
 }
 
+function wireChat(message, html) {
+  const flags = message.flags?.becmiGenerators;
+  if (flags?.kind !== "monster") return;
+  const root = html instanceof HTMLElement ? html : html?.[0];
+  if (!root) return;
+  for (const button of root.querySelectorAll('[data-becmi-kind="monster"][data-becmi-action]')) {
+    if (button.dataset.becmiBound) continue;
+    button.dataset.becmiBound = "1";
+    button.addEventListener("click", async (event) => {
+      event.preventDefault();
+      const count = Number(button.dataset.becmiCount) || undefined;
+      await handleMonsterChatAction(button.dataset.becmiAction, { ...flags.payload, groupCount: count });
+    });
+  }
+}
+
+function versionParts(value) {
+  return String(value ?? "0").split(/[.-]/).map((part) => Number.parseInt(part, 10) || 0);
+}
+
+function isOlderThan(current, minimum) {
+  const a = versionParts(current);
+  const b = versionParts(minimum);
+  for (let i = 0; i < Math.max(a.length, b.length); i += 1) {
+    const left = a[i] ?? 0;
+    const right = b[i] ?? 0;
+    if (left !== right) return left < right;
+  }
+  return false;
+}
+
 Hooks.once("init", () => {
   registerMonsterGenerator();
+  registerMonsterSettings();
   addGeneratorControl("monster", "BECMI Monster Generator", "fas fa-dragon", () => game.becmiGenerators?.monster?.open());
   console.log("BECMI Monster Generator | init");
+});
+
+Hooks.on("renderChatMessageHTML", (message, html) => wireChat(message, html));
+Hooks.on("renderChatMessage", (message, html) => wireChat(message, html));
+
+Hooks.once("ready", () => {
+  if (game.system?.id !== "becmi") return;
+  if (isOlderThan(game.system.version, MINIMUM_SYSTEM)) {
+    ui.notifications.warn(game.i18n.format("BECMI_MG.requires", { version: MINIMUM_SYSTEM, current: game.system.version }));
+  }
+  console.log(`${MODULE_ID} | ready`);
 });

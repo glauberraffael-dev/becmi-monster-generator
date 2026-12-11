@@ -1,20 +1,97 @@
-/** Curated RC encounter tables for standalone module use. */
-let counter = 0;
-const nextId = () => `enc${String(++counter).padStart(13, "0")}`;
-function table(name, category, formula, rows) {
-  return { name, category, formula, results: rows.map(([range, text]) => ({ _id: nextId(), text, range: Array.isArray(range)?range:[range,range] })) };
-}
-const dungeon = (name, rows) => table(name, "Dungeon", "1d20", rows);
-const col = (name, category, formula, columns, rows) => table(name, category, formula, rows.map((values, i)=>[i+1, columns.map((c,j)=>`${c}: ${values[j]}`).join("; ")]));
+/**
+ * Encounter tables for the standalone module. The curated Rules Cyclopedia
+ * data lives in ./rc-tables.mjs (dungeon, wilderness and every wilderness
+ * subtable); this file adds the helpers needed to walk them.
+ */
+import { ENCOUNTER_TABLES as RC_TABLES, REACTION_TABLE } from "./rc-tables.mjs";
 
-export const ENCOUNTER_TABLES = [
-  dungeon("Dungeon Level 1 (1d20)", [[1,"Bandit - 1d6"],[2,"Beetle, Fire - 1d6"],[3,"Cave Locust - 1d6"],[4,"Centipede, Giant - 1d6"],[5,"Ghoul - 1d2"],[6,"Goblin - 1d6"],[[7,10],"Human - 1d3"],[11,"Kobold - 2d6"],[12,"Lizard, Gecko - 1d2"],[13,"NPC Party - 1 party"],[14,"Orc - 1d6"],[15,"Skeleton - 1d10"],[16,"Snake, Racer - 1d2"],[17,"Spider, Crab - 1d2"],[18,"Stirge - 1d8"],[19,"Troglodyte - 1d3"],[20,"Zombie - 1d3"]]),
-  dungeon("Dungeon Level 2 (1d20)", [[1,"Beetle, Oil - 1d6"],[2,"Carrion Crawler - 1"],[3,"Ghoul - 1d4"],[4,"Gnoll - 1d4"],[5,"Goblin - 2d4"],[6,"Gray Ooze - 1"],[7,"Hobgoblin - 1d6"],[[8,10],"Human - 1d3"],[11,"Lizard, Draco - 1"],[12,"Lizard Man - 1d6"],[13,"Neanderthal - 2d4"],[14,"NPC Party - 1 party"],[15,"Orc - 1d10"],[16,"Skeleton - 2d6"],[17,"Snake, Pit Viper - 1d6"],[18,"Spider, Black Widow - 1"],[19,"Troglodyte - 1d6"],[20,"Zombie - 1d6"]]),
-  dungeon("Dungeon Level 3 (1d20)", [[1,"Ape, White - 1d4"],[2,"Beetle, Tiger - 1d4"],[3,"Bugbear - 1d6"],[4,"Carrion Crawler - 1d3"],[5,"Doppelganger - 1d2"],[6,"Gargoyle - 1d3"],[7,"Gelatinous Cube - 1"],[8,"Harpy - 1d3"],[[9,10],"Human - 1d3"],[11,"Living Statue, Crystal - 1d4"],[12,"Lycanthrope, Wererat - 1d6"],[13,"Medusa - 1"],[14,"NPC Party - 1 party"],[15,"Ochre Jelly - 1"],[16,"Ogre - 1d3"],[17,"Shadow - 1d4"],[18,"Spider, Tarantella - 1"],[19,"Thoul - 1d4"],[20,"Wight - 1d3"]]),
-  dungeon("Dungeon Levels 4-5 (1d20)", [[1,"Blink Dog - 1d4"],[2,"Bugbear - 1d6+4"],[3,"Caecilia - 1"],[4,"Cockatrice - 1d2"],[5,"Displacer Beast - 1"],[6,"Gargoyle - 1d4+1"],[7,"Giant, Hill - 1"],[8,"Harpy - 1d4+1"],[9,"Hellhound (1d3+2 HD) - 1d4"],[10,"Hydra (5-headed) - 1"],[11,"Lycanthrope, Werewolf - 1d4"],[12,"Medusa - 1d2"],[13,"Mummy - 1d3"],[14,"NPC Party - 1"],[15,"Ochre Jelly - 1"],[16,"Rhagodessa - 1d3"],[17,"Rust Monster - 1d2"],[18,"Scorpion, Giant - 1d3"],[19,"Troll - 1d2"],[20,"Wraith - 1d2"]]),
-  dungeon("Dungeon Levels 6-7 (1d20)", [[1,"Basilisk - 1d3"],[2,"Caecilia - 1d4"],[3,"Cockatrice - 1d3"],[4,"Giant, Hill - 1d2"],[5,"Giant, Stone - 1d2"],[6,"Hellhound (5-7 HD) - 1d4"],[7,"Hydra (6-8 heads) - 1"],[8,"Lycanthrope (weretiger or werebear) - 1d3"],[9,"Manticore - 1"],[10,"Minotaur - 1d4"],[11,"Mummy - 1d4"],[12,"NPC Party - 1"],[13,"Ochre Jelly - 1"],[14,"Ogre - 2d4"],[15,"Rust Monster - 1d3+1"],[16,"Spectre - 1d3"],[17,"Spider, Tarantella - 1d3"],[18,"Salamander, Flame - 1d2"],[19,"Troll - 1d4+1"],[20,"Vampire - 1"]]),
-  dungeon("Dungeon Levels 8-10 (1d20)", [[1,"Basilisk - 1d6"],[2,"Black Pudding - 1"],[3,"Chimera - 1"],[4,"Devil Swine - 1d2"],[5,"Dragon - 1d2"],[[6,7],"Giant (select a type; adjust the number for level) - 1d6"],[8,"Golem (select a type; adjust the number for level) - 1"],[9,"Hydra (7-12 heads) - 1"],[10,"Living Statue (select a type; adjust the number for level) - 1d4+1"],[[11,12],"Lycanthrope (select a type; adjust the number for level) - 1d6+1"],[13,"NPC Party - 1"],[14,"Purple Worm - 1"],[15,"Rust Monster - 1d4+1"],[16,"Salamander (select a type; adjust the number for level) - 1d4"],[17,"Snake (select a type; adjust the number for level) - 1d4+1"],[18,"Spectre - 1d3"],[19,"Spider (select a type; adjust the number for level) - 1d4+1"],[20,"Vampire - 1d2"]]),
-  col("Wilderness: Clear/Grassland, Woods, River, Swamp (1d8)", "Wilderness", "1d8", ["Clear, Grassland","Woods","River","Swamp"], [["Human","Human","Human","Human"],["Flyer","Flyer","Flyer","Flyer"],["Humanoid","Humanoid","Humanoid","Humanoid"],["Animal","Insect","Insect","Swimmer"],["Animal","Unusual","Swimmer","Undead"],["Unusual","Animal","Swimmer","Undead"],["Dragon","Animal","Animal","Insect"],["Insect","Dragon","Dragon","Dragon"]]),
-  col("Wilderness: Barren/Mountain/Hill, Desert, Settled (1d8)", "Wilderness", "1d8", ["Barren, Mountain, Hill","Desert","Settled"], [["Human","Human","Castle (Subtable 10)"],["Flyer","Flyer","Flyer"],["Humanoid","Humanoid","Humanoid"],["Unusual","Human","Human"],["Animal","Animal","Human"],["Humanoid","Dragon","Animal"],["Dragon","Undead","Animal"],["Dragon","Animal","Dragon"]]),
-  col("Wilderness: City, Ocean, Jungle (1d8)", "Wilderness", "1d8", ["City","Ocean","Jungle"], [["Human","Human","Human"],["Undead","Flyer","Flyer"],["Humanoid","Swimmer","Insect"],["Human","Swimmer","Insect"],["Human","Swimmer","Humanoid"],["Human","Swimmer","Animal"],["Human","Swimmer","Animal"],["Special (Subtable 11)","Dragon","Dragon"]])
-];
+export { REACTION_TABLE };
+
+const isDungeon = (t) => t.name.startsWith("Dungeon Encounters");
+const isWilderness = (t) => t.name.startsWith("Wilderness Encounters:");
+
+export const DUNGEON_TABLES = RC_TABLES.filter(isDungeon);
+export const WILDERNESS_TABLES = RC_TABLES.filter(isWilderness);
+export const WILDERNESS_SUBTABLES = RC_TABLES.filter((t) => t.name.startsWith("Wilderness Subtable"));
+
+/** Tables shown in the picker: dungeon levels and wilderness terrains. */
+export const ENCOUNTER_TABLES = [...DUNGEON_TABLES, ...WILDERNESS_TABLES];
+
+export const isWildernessTable = (table) => isWilderness(table);
+
+/** "Clear, Grassland: Human; Woods: Flyer" -> [{column, value}, ...] */
+export function columnPairs(text) {
+  const value = String(text ?? "");
+  if (!value.includes(": ")) return [];
+  return value
+    .split("; ")
+    .map((part) => {
+      const at = part.indexOf(": ");
+      return at < 0 ? null : { column: part.slice(0, at).trim(), value: part.slice(at + 2).trim() };
+    })
+    .filter(Boolean);
+}
+
+export function tableColumns(table) {
+  return columnPairs(table?.results?.[0]?.text).map((pair) => pair.column);
+}
+
+export function columnValue(text, column) {
+  const pairs = columnPairs(text);
+  if (!pairs.length) return String(text ?? "").trim();
+  return (pairs.find((pair) => pair.column === column) ?? pairs[0]).value;
+}
+
+const SUBTABLE_MARKERS = {
+  animal: "Subtable 1:",
+  humanoid: "Subtable 2:",
+  human: "Subtable 3:",
+  flyer: "Subtable 4:",
+  swimmer: "Subtable 5:",
+  dragon: "Subtable 6:",
+  insect: "Subtable 7:",
+  undead: "Subtable 8:",
+  unusual: "Subtable 9:",
+  castle: "Subtable 10:",
+  special: "Subtable 11:"
+};
+
+/** "Flyer" -> Subtable 4 (Flyers); "Castle (Subtable 10)" -> Subtable 10. */
+export function subtableFor(category) {
+  const key = String(category ?? "").toLowerCase();
+  for (const [name, marker] of Object.entries(SUBTABLE_MARKERS)) {
+    if (key.includes(name)) return WILDERNESS_SUBTABLES.find((t) => t.name.includes(marker)) ?? null;
+  }
+  return null;
+}
+
+const STOP = new Set(["a", "an", "of", "the", "and"]);
+const tokens = (value) => String(value ?? "").toLowerCase().split(/[^a-z0-9]+/).filter((t) => t && !STOP.has(t));
+
+/** Choose the subtable column that matches the wilderness terrain. */
+export function pickColumn(columns, terrain) {
+  const list = columns ?? [];
+  if (!list.length) return "";
+  if (list.length === 1) return list[0];
+  const wanted = new Set(tokens(terrain));
+  let best = list[0];
+  let bestScore = -1;
+  for (const column of list) {
+    if (/^roll$/i.test(column)) return column;
+    const score = tokens(column).reduce((sum, token) => sum + (wanted.has(token) ? 1 : 0), 0);
+    if (score > bestScore) { best = column; bestScore = score; }
+  }
+  if (bestScore > 0) return best;
+  return list.find((column) => /all other/i.test(column)) ?? list[0];
+}
+
+/** Compendium "1 (1d4)" / "2d6" / "1d6+1" / "3" -> {formula} or {fixed}. */
+export function parseAppearing(text) {
+  const raw = String(text ?? "").trim();
+  if (!raw || /nil|none|special|see below|by class/i.test(raw)) return null;
+  const source = (raw.match(/\(([^)]+)\)/) ?? [])[1] ?? raw;
+  const dice = source.match(/(\d*)d(\d+)\s*([+-]\s*\d+)?/i);
+  if (dice) return { formula: dice[0].replace(/\s+/g, "") };
+  const fixed = source.match(/\d+/);
+  return fixed ? { fixed: Number(fixed[0]) } : null;
+}

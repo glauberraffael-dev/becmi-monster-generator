@@ -3,17 +3,28 @@
     <label>{{localize "BECMI_MG.table"}}
       <select name="table">{{#each tables}}<option value="{{index}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select>
     </label>
+    {{#if columns.length}}
+    <label>{{localize "BECMI_MG.terrain"}}
+      <select name="terrain">{{#each columns}}<option value="{{name}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select>
+    </label>
+    {{/if}}
   </div>
   <div class="actions">
     <button type="button" data-action="generate"><i class="fas fa-dice"></i> {{localize "BECMI_MG.generate"}}</button>
     <button type="button" data-action="post"><i class="fas fa-comment"></i> {{localize "BECMI_MG.toChat"}}</button>
     <button type="button" data-action="create"><i class="fas fa-plus"></i> {{localize "BECMI_MG.createActor"}}</button>
+    {{#if canGroup}}<button type="button" data-action="createGroup"><i class="fas fa-users"></i> {{localize "BECMI_MG.createGroup" count=number}}</button>{{/if}}
+    {{#if treasureType}}<button type="button" data-action="treasure"><i class="fas fa-coins"></i> {{localize "BECMI_MG.rollTreasure"}}</button>{{/if}}
   </div>
   {{#if candidateOptions.length}}
   <label>{{localize "BECMI_MG.pick"}}
     <select name="candidate">{{#each candidateOptions}}<option value="{{_id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select>
   </label>
   {{/if}}
+  <div class="options">
+    <label><input type="checkbox" name="rollHp" {{checked rollHp}}> {{localize "BECMI_MG.rollHp"}}</label>
+    <label><input type="checkbox" name="placeTokens" {{checked placeTokens}}> {{localize "BECMI_MG.placeTokens"}}</label>
+  </div>
   <label>{{localize "BECMI_MG.result"}}</label>
   <div class="result">{{#if text}}{{text}}{{else}}...{{/if}}</div>
 </form>

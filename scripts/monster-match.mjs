@@ -33,7 +33,35 @@ const ALIASES = {
   "cave locust": ["locust"],
   "doppelganger": ["doppleganger"],
   "elephant mastodon": ["elephant prehistoric"],
-  "human": ["normal human"]
+  "human": ["normal human"],
+  "npc party": ["normal human"],
+  "adventurer": ["normal human"],
+  "acolyte": ["normal human"],
+  "cleric": ["normal human"],
+  "fighter": ["normal human"],
+  "magic user": ["normal human"],
+  "thief": ["normal human"],
+  "merchant": ["normal human"],
+  "noble": ["normal human"],
+  "nomad": ["normal human"],
+  "pirate": ["normal human"],
+  "buccaneer": ["normal human"],
+  "dervish": ["normal human"],
+  "trader": ["normal human"],
+  "veteran": ["normal human"],
+  "caveman": ["neanderthal caveman"],
+  "brigand": ["bandit"],
+  "fish rock": ["fish giant rockfish"]
+};
+
+/** Common ambiguous names get a sensible default stat block. */
+const PREFERRED = {
+  "wolf": "wolf normal wolf",
+  "boar": "boar normal",
+  "elephant": "elephant normal",
+  "vampire": "vampire 8 hd",
+  "merman": "merman 1 hd",
+  "hydra 5 headed": "hydra 5 hd"
 };
 
 /** Normalized compendium name guesses, most specific first. */
@@ -68,20 +96,28 @@ export function nameVariants(raw){
 function byTokenSubset(entries, variant) {
   const wanted = tokens(variant);
   if (wanted.length < 2) return null;
-  let best = null;
+  let best = [];
   let bestExtra = Infinity;
   for (const entry of entries) {
     const have = tokens(entry.name);
     if (!wanted.every((token) => have.includes(token))) continue;
     const extra = have.length - wanted.length;
-    if (extra < bestExtra) { best = entry; bestExtra = extra; }
+    if (extra < bestExtra) { best = [entry]; bestExtra = extra; }
+    else if (extra === bestExtra) best.push(entry);
   }
-  return best;
+  // Several stat blocks differ only by size/HD: let the user pick.
+  return best.length === 1 ? best[0] : null;
 }
 
 export function matchEntry(entries, variants){
   for (const variant of variants) {
     const hit = entries.find(e => norm(e.name) === variant);
+    if (hit) return hit;
+  }
+  for (const variant of variants) {
+    const preferred = PREFERRED[variant];
+    if (!preferred) continue;
+    const hit = entries.find(e => norm(e.name) === preferred);
     if (hit) return hit;
   }
   for (const variant of variants) {
@@ -104,9 +140,13 @@ export function matchEntry(entries, variants){
 
 export function candidatesFor(entries, variants, limit = 12){
   const wanted = [...new Set(variants.flatMap(tokens).filter(t => t.length > 2))];
+  const primary = wanted[0];
   const scored = [];
   for (const entry of entries) {
     const have = tokens(entry.name);
+    // Keep suggestions on the same kind of creature (Centipede, Giant must not
+    // offer Giant (Cloud)); the roll still falls back to a manual pick.
+    if (primary && !have.includes(primary)) continue;
     const score = wanted.reduce((sum, token) => sum + (have.includes(token) ? 1 : 0), 0);
     if (!score) continue;
     const exactPrefix = wanted.some((token) => have[0] === token) ? 1 : 0;

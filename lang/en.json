@@ -7,5 +7,11 @@
   "BECMI_MG.count": "Number Appearing roll",
   "BECMI_MG.result": "Result",
   "BECMI_MG.noMatch": "No matching monster found in BECMI compendium.",
+  "BECMI_MG.noMatchDetail": "No stat block found for \"{name}\". Closest compendium entries: {names}.",
+  "BECMI_MG.pickType": "Pick a stat block for \"{name}\" ({count} candidates), then press Create Actor again.",
+  "BECMI_MG.pickTypeWarn": "Some encounter entries cover many monsters. Choose one in the list and press Create Actor again.",
+  "BECMI_MG.pick": "Stat block",
+  "BECMI_MG.appearing": "Number appearing",
+  "BECMI_MG.likely": "Likely monster",
   "BECMI_MG.created": "Created actor: {name}."
 }

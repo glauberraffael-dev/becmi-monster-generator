@@ -9,6 +9,11 @@
     <button type="button" data-action="post"><i class="fas fa-comment"></i> {{localize "BECMI_MG.toChat"}}</button>
     <button type="button" data-action="create"><i class="fas fa-plus"></i> {{localize "BECMI_MG.createActor"}}</button>
   </div>
+  {{#if candidateOptions.length}}
+  <label>{{localize "BECMI_MG.pick"}}
+    <select name="candidate">{{#each candidateOptions}}<option value="{{_id}}" {{#if selected}}selected{{/if}}>{{name}}</option>{{/each}}</select>
+  </label>
+  {{/if}}
   <label>{{localize "BECMI_MG.result"}}</label>
   <div class="result">{{#if text}}{{text}}{{else}}...{{/if}}</div>
 </form>

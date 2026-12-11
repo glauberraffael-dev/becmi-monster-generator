@@ -171,7 +171,8 @@ async function expandPeopleText(text){
   }
   const sections = [...out.matchAll(/Section\s+(\d+):\s*([^;]+)/gi)];
   if (sections.length) {
-    const picked = sections[Math.floor(Math.random() * sections.length)];
+    // Deterministic: use the first section (1) for castle/city rows.
+    const picked = sections[0];
     out = `${picked[2].trim()} (section ${picked[1]})`;
   }
   return out.replace(/;\s*alignment\s+\d+\s+.*$/i, "").replace(/;\s*race\s+\d+\s+.*$/i, "");
@@ -248,7 +249,13 @@ class BecmiMonsterGeneratorApp extends HandlebarsApplicationMixin(ApplicationV2)
         if (el.name === "table") {
           this._state.tableIndex = Number(el.value);
           const table = ENCOUNTER_TABLES[this._state.tableIndex];
-          this._state.terrain = table && isWildernessTable(table) ? (tableColumns(table)[0] ?? "") : "";
+          if (table && isWildernessTable(table)) {
+            // Keep the terrain when it is still valid for the new table.
+            const cols = tableColumns(table);
+            this._state.terrain = cols.includes(this._state.terrain) ? this._state.terrain : (cols[0] ?? "");
+          } else {
+            this._state.terrain = "";
+          }
         }
       });
     }
@@ -427,6 +434,8 @@ class BecmiMonsterGeneratorApp extends HandlebarsApplicationMixin(ApplicationV2)
     this._state.entryId = result.entry._id;
     this._state.candidates = [];
     this._state.candidateId = "";
+    this._state.text += `\n${localize("created", { name: result.created.map(a => a.name).join(", ") })}`;
+    this.render({ force: true });
     ui.notifications.info(localize("created", { name: result.created.map(a => a.name).join(", ") }));
   }
 }
